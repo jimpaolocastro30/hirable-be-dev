@@ -15,9 +15,13 @@ import { QuizModule } from './quiz/quiz.module';
     }),
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
-        uri: configService.get<string>('MONGODB_URI') || 'mongodb://localhost:27017/hirable',
-      }),
+      useFactory: async (configService: ConfigService) => {
+        const uri = configService.get<string>('MONGODB_URI');
+        if (!uri) {
+          throw new Error('MONGODB_URI is not defined in the environment variables');
+        }
+        return { uri };
+      },
       inject: [ConfigService],
     }),
     AuthModule,
